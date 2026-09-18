@@ -152,3 +152,42 @@
 | tuned | 1 | 32.3 | 38.5 | 5.2 | 0.6987 | 183.32 | 1627 |
 | tuned | 4 | 31.2 | 33.4 | 6.7 | 0.8827 | 579.52 | 1627 |
 | tuned | 8 | 920.7 | 932.4 | 6.8 | 1.7892 | 569.51 | 1627 |
+
+## Custom quantizations (imatrix-calibrated, mixed precision)
+
+| variant | recipe | size (MB) | tg128 tok/s | peak VRAM (MiB) | PPL |
+|---|---|---|---|---|---|
+| XQ4-cal | IQ4_XS + wikitext imatrix | 708.7 | 192.69 | 1870 | 12.6887 |
+| XQ4-boost | Q4_K_S + output/embd q6_K + imatrix | 739.7 | 191.4 | 1905 | 12.7185 |
+| XQ3-boost | IQ3_M + attn_v q5_K + output q6_K + imatrix | 628.8 | 212.5 | 1823 | 13.7167 |
+
+## KL divergence vs F16 (stricter than PPL)
+
+| variant | mean KLD | same top token % |
+|---|---|---|
+| Q8_0 | 0.001266 | 97.745 |
+| Q6_K | 0.00609 | 96.422 |
+| Q5_K_M | 0.01243 | 94.093 |
+| Q4_K_M | 0.033675 | 89.902 |
+| IQ4_XS | 0.04283 | 89.608 |
+| Q3_K_L | 0.086187 | 84.632 |
+| IQ3_M | 0.118976 | 81.201 |
+| XQ4-cal | 0.04096 | 90.123 |
+| XQ4-boost | 0.035514 | 90.123 |
+| XQ3-boost | 0.108788 | 82.01 |
+
+## Energy per generated token (decode-only, power sampled)
+
+| variant | tg256 tok/s | mean W | mJ/token |
+|---|---|---|---|
+| F16 | 67.04 | 57.6 | 859.2 |
+| Q8_0 | 120.52 | 61.3 | 508.6 |
+| Q6_K | 150.68 | 69.5 | 461.2 |
+| Q5_K_M | 168.99 | 64.0 | 378.7 |
+| Q4_K_M | 188.05 | 61.9 | 329.2 |
+| IQ4_XS | 184.9 | 58.8 | 318.0 |
+| Q3_K_L | 175.15 | 75.7 | 432.2 |
+| IQ3_M | 213.76 | 65.1 | 304.5 |
+| XQ4-cal | 190.37 | 56.8 | 298.4 |
+| XQ4-boost | 189.92 | 64.4 | 339.1 |
+| XQ3-boost | 213.35 | 65.7 | 307.9 |

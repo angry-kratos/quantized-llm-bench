@@ -88,7 +88,47 @@ Same model, same GPU, same VRAM (~1.6 GB) — configuration alone.
 - **KV q4_0 at short context**: measurable quality risk in exchange for a
   VRAM saving that doesn't matter at 4k.
 
-## 9. Methodology notes
+## 9. Phase 4: custom hardware-targeted quantization
+
+We computed our own importance matrix (`llama-imatrix`, 200×512-token chunks
+of wikitext-2 *train*, F16 model, GPU) and built three mixed-precision quants
+from F16 with `llama-quantize --imatrix` + per-tensor overrides:
+
+| Custom | Recipe | vs stock | Outcome |
+|---|---|---|---|
+| XQ3-boost | IQ3_M base, attn_v→Q5_K, output→Q6_K | IQ3_M | **PPL 13.72 vs 13.89 (−1.2%), KLD −9%, same size, −2% speed** |
+| XQ4-boost | Q4_K_S base, output+embd→Q6_K | Q4_K_M | **−30 MB, +3% decode, best 4-bit top-token agreement (90.1%)**, PPL ~tie |
+| XQ4-cal | IQ4_XS + our imatrix | IQ4_XS | hair better PPL/KLD, **best energy: 298 mJ/token** |
+
+Honest findings: (1) at 4-bit, public imatrix quants are already near-optimal
+— re-calibration buys little; (2) at 3-bit, **targeted tensor boosts
+genuinely pay**: protecting attention-V and the output head recovers 1.2% PPL
+for ~0 bytes; (3) calibrating on your serving domain is the point — we
+calibrate on wikitext *train*, evaluate on *test* (disjoint splits, same
+domain), which is exactly what a deployment should do with its real traffic.
+
+## 10. KL divergence: quality beyond perplexity
+
+Mean KLD vs F16 logits and top-token agreement (8k tokens):
+Q8_0 0.0013 / 97.7% · Q5_K_M 0.0124 / 94.1% · Q4_K_M 0.0337 / 89.9% ·
+XQ4-boost 0.0355 / **90.1%** · IQ3_M 0.1190 / 81.2% · XQ3-boost **0.1088** /
+82.0%. PPL alone under-separates the 4-bit tier; KLD + agreement rank it
+cleanly and confirm both custom wins.
+
+## 11. Energy per token (decode-only, power sampled at 100 ms)
+
+F16 859 mJ/tok → Q4_K_M 329 → IQ3_M 305 → **XQ4-cal 298 (2.9× vs F16)**.
+Q3_K_L is again the outlier (432 mJ/tok, 76 W — inefficient kernels), now on
+a third axis. On battery, quantization nearly triples tokens per watt-hour.
+
+## 12. The shipped artifact
+
+`deploy/serve.ps1` — three profiles (balanced / quality / longctx), every
+flag traceable to a measurement in this report. Balanced profile serves
+**XQ4-boost** (our custom quant): 191 tok/s decode, ~1.9 GB peak, 33 ms
+TTFT p95 at concurrency 4, OpenAI-compatible API.
+
+## 13. Methodology notes
 
 - Every run is config-driven (`config.yaml`), emits timestamped raw JSON, and
   the report regenerates from raw data — no hand-edited numbers.

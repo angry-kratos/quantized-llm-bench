@@ -231,6 +231,30 @@ def main():
                          "ITL p50 (ms)", "e2e p50 (s)", "agg tok/s",
                          "serve VRAM (MiB)"], rows), ""]
 
+    cthr, cppl = load(cfg, f"throughput_{b}_custom"), load(cfg, f"perplexity_{b}_custom")
+    if cthr and cppl:
+        ppl_by = {r["variant"]: r["ppl"] for r in cppl["results"]}
+        recipes = {v["name"]: v.get("recipe", "") for v in cfg.get("custom_variants", [])}
+        rows = [[r["variant"], recipes.get(r["variant"], ""), r["file_size_mb"],
+                 get_test(r, "tg128"), r.get("peak_vram_mib") or "n/a",
+                 ppl_by.get(r["variant"], "n/a")] for r in cthr["results"]]
+        md += ["## Custom quantizations (imatrix-calibrated, mixed precision)\n",
+               md_table(["variant", "recipe", "size (MB)", "tg128 tok/s",
+                         "peak VRAM (MiB)", "PPL"], rows), ""]
+
+    kld = load(cfg, "kld")
+    if kld:
+        rows = [[r["variant"], r["mean_kld"], r["same_top_pct"]] for r in kld["results"]]
+        md += ["## KL divergence vs F16 (stricter than PPL)\n",
+               md_table(["variant", "mean KLD", "same top token %"], rows), ""]
+
+    en = load(cfg, "energy")
+    if en:
+        rows = [[r["variant"], r["tg256_tok_s"], r["mean_power_w"] or "n/a",
+                 r["mj_per_token"] or "n/a"] for r in en["results"]]
+        md += ["## Energy per generated token (decode-only, power sampled)\n",
+               md_table(["variant", "tg256 tok/s", "mean W", "mJ/token"], rows), ""]
+
     out = cfg["report_dir"] / "RESULTS.md"
     out.write_text("\n".join(md), encoding="utf-8")
     print(f"report -> {out}")

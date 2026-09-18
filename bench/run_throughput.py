@@ -9,7 +9,7 @@ import argparse
 import json
 import subprocess
 
-from .common import load_config, model_path, runtime_bin, save_result, file_size_mb, gpu_available
+from .common import load_config, model_path, pick_variants, runtime_bin, save_result, file_size_mb, gpu_available
 from .gpu_monitor import VramMonitor
 from .thermal import cool_down, check_abort
 
@@ -61,16 +61,19 @@ def main():
     ap.add_argument("--backend", choices=["cuda", "cpu"],
                     default="cuda" if gpu_available() else "cpu")
     ap.add_argument("--variants", help="comma-separated subset, e.g. Q4_K_M,F16")
+    ap.add_argument("--set", dest="vset", choices=["stock", "custom", "all"], default="stock")
+    ap.add_argument("--tag", default="", help="suffix for the result file")
     args = ap.parse_args()
 
     cfg = load_config()
     wanted = set(args.variants.split(",")) if args.variants else None
     results = []
-    for v in cfg["variants"]:
+    for v in pick_variants(cfg, args.vset):
         if wanted and v["name"] not in wanted:
             continue
         results.append(bench_variant(cfg, v, args.backend))
-    save_result(cfg, f"throughput_{args.backend}", {"backend": args.backend, "results": results})
+    name = f"throughput_{args.backend}" + (f"_{args.tag}" if args.tag else "")
+    save_result(cfg, name, {"backend": args.backend, "results": results})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,27 @@
+{
+  "backend": "cuda",
+  "results": [
+    {
+      "variant": "XQ4-cal",
+      "bpw": 4.25,
+      "ppl": 12.6887,
+      "ppl_err": 0.19231
+    },
+    {
+      "variant": "XQ4-boost",
+      "bpw": 4.7,
+      "ppl": 12.7185,
+      "ppl_err": 0.19316
+    },
+    {
+      "variant": "XQ3-boost",
+      "bpw": 3.9,
+      "ppl": 13.7167,
+      "ppl_err": 0.20671
+    }
+  ],
+  "_meta": {
+    "timestamp": "2026-09-18T07:58:30.927977+00:00",
+    "host": "LAPTOP-PQ5IJHU3"
+  }
+}

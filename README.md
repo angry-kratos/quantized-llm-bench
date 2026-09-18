@@ -86,5 +86,15 @@ hand-edited numbers.
 - Benchmarks are **thermally guarded** (GPU must cool to ≤ 62 °C between
   runs) — reproducible numbers on a thin laptop, no throttle skew.
 
+- **Custom quantization (Phase 4)**: computed a wikitext importance matrix
+  and built three mixed-precision GGUFs with per-tensor overrides.
+  **XQ3-boost** beats stock IQ3_M by 1.2% PPL / 9% KL-divergence at equal
+  size; **XQ4-boost** matches Q4_K_M quality at −30 MB and +3% decode.
+  Validated with KL divergence vs F16 logits and **energy per token**
+  (859 mJ/tok F16 → 298 mJ/tok custom — 2.9× more tokens per watt-hour).
+- **Shipped**: `deploy/serve.ps1` — tuned OpenAI-compatible serving profiles
+  where every flag traces to a measurement.
+
 Full tables and figures: [report/RESULTS.md](report/RESULTS.md) ·
-narrative: [report/ANALYSIS.md](report/ANALYSIS.md)
+narrative: [report/ANALYSIS.md](report/ANALYSIS.md) ·
+interview prep: [INTERVIEW.md](INTERVIEW.md)

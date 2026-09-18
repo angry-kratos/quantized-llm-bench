@@ -56,6 +56,13 @@ def runtime_bin(cfg: dict, tool: str, backend: str | None = None) -> Path:
     return exe
 
 
+def pick_variants(cfg: dict, which: str) -> list[dict]:
+    """which: 'stock' | 'custom' | 'all'."""
+    stock = cfg["variants"]
+    custom = cfg.get("custom_variants", [])
+    return {"stock": stock, "custom": custom, "all": stock + custom}[which]
+
+
 def model_path(cfg: dict, variant: dict) -> Path:
     p = cfg["model_dir"] / variant["file"]
     if not p.exists():

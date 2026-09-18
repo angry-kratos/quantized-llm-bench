@@ -1,0 +1,81 @@
+{
+  "backend": "cuda",
+  "results": [
+    {
+      "variant": "XQ4-cal",
+      "bpw": 4.25,
+      "file_size_mb": 708.7,
+      "tests": [
+        {
+          "test": "pp512",
+          "tokens_per_s_avg": 11018.74,
+          "tokens_per_s_std": 1633.07
+        },
+        {
+          "test": "pp2048",
+          "tokens_per_s_avg": 11917.18,
+          "tokens_per_s_std": 96.32
+        },
+        {
+          "test": "tg128",
+          "tokens_per_s_avg": 192.69,
+          "tokens_per_s_std": 2.9
+        }
+      ],
+      "peak_vram_mib": 1870,
+      "baseline_vram_mib": 752
+    },
+    {
+      "variant": "XQ4-boost",
+      "bpw": 4.7,
+      "file_size_mb": 739.7,
+      "tests": [
+        {
+          "test": "pp512",
+          "tokens_per_s_avg": 10196.71,
+          "tokens_per_s_std": 1533.55
+        },
+        {
+          "test": "pp2048",
+          "tokens_per_s_avg": 11150.23,
+          "tokens_per_s_std": 287.88
+        },
+        {
+          "test": "tg128",
+          "tokens_per_s_avg": 191.4,
+          "tokens_per_s_std": 4.65
+        }
+      ],
+      "peak_vram_mib": 1905,
+      "baseline_vram_mib": 751
+    },
+    {
+      "variant": "XQ3-boost",
+      "bpw": 3.9,
+      "file_size_mb": 628.8,
+      "tests": [
+        {
+          "test": "pp512",
+          "tokens_per_s_avg": 10582.32,
+          "tokens_per_s_std": 576.01
+        },
+        {
+          "test": "pp2048",
+          "tokens_per_s_avg": 10805.4,
+          "tokens_per_s_std": 159.85
+        },
+        {
+          "test": "tg128",
+          "tokens_per_s_avg": 212.5,
+          "tokens_per_s_std": 1.44
+        }
+      ],
+      "peak_vram_mib": 1823,
+      "baseline_vram_mib": 787
+    }
+  ],
+  "_meta": {
+    "timestamp": "2026-09-18T07:58:59.007916+00:00",
+    "host": "LAPTOP-PQ5IJHU3"
+  }
+}

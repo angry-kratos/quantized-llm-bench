@@ -1,0 +1,74 @@
+{
+  "results": [
+    {
+      "variant": "F16",
+      "tg256_tok_s": 67.04,
+      "mean_power_w": 57.6,
+      "mj_per_token": 859.2
+    },
+    {
+      "variant": "Q8_0",
+      "tg256_tok_s": 120.52,
+      "mean_power_w": 61.3,
+      "mj_per_token": 508.6
+    },
+    {
+      "variant": "Q6_K",
+      "tg256_tok_s": 150.68,
+      "mean_power_w": 69.5,
+      "mj_per_token": 461.2
+    },
+    {
+      "variant": "Q5_K_M",
+      "tg256_tok_s": 168.99,
+      "mean_power_w": 64.0,
+      "mj_per_token": 378.7
+    },
+    {
+      "variant": "Q4_K_M",
+      "tg256_tok_s": 188.05,
+      "mean_power_w": 61.9,
+      "mj_per_token": 329.2
+    },
+    {
+      "variant": "IQ4_XS",
+      "tg256_tok_s": 184.9,
+      "mean_power_w": 58.8,
+      "mj_per_token": 318.0
+    },
+    {
+      "variant": "Q3_K_L",
+      "tg256_tok_s": 175.15,
+      "mean_power_w": 75.7,
+      "mj_per_token": 432.2
+    },
+    {
+      "variant": "IQ3_M",
+      "tg256_tok_s": 213.76,
+      "mean_power_w": 65.1,
+      "mj_per_token": 304.5
+    },
+    {
+      "variant": "XQ4-cal",
+      "tg256_tok_s": 190.37,
+      "mean_power_w": 56.8,
+      "mj_per_token": 298.4
+    },
+    {
+      "variant": "XQ4-boost",
+      "tg256_tok_s": 189.92,
+      "mean_power_w": 64.4,
+      "mj_per_token": 339.1
+    },
+    {
+      "variant": "XQ3-boost",
+      "tg256_tok_s": 213.35,
+      "mean_power_w": 65.7,
+      "mj_per_token": 307.9
+    }
+  ],
+  "_meta": {
+    "timestamp": "2026-09-18T08:02:30.402628+00:00",
+    "host": "LAPTOP-PQ5IJHU3"
+  }
+}

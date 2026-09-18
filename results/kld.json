@@ -1,0 +1,58 @@
+{
+  "results": [
+    {
+      "variant": "Q8_0",
+      "mean_kld": 0.001266,
+      "same_top_pct": 97.745
+    },
+    {
+      "variant": "Q6_K",
+      "mean_kld": 0.00609,
+      "same_top_pct": 96.422
+    },
+    {
+      "variant": "Q5_K_M",
+      "mean_kld": 0.01243,
+      "same_top_pct": 94.093
+    },
+    {
+      "variant": "Q4_K_M",
+      "mean_kld": 0.033675,
+      "same_top_pct": 89.902
+    },
+    {
+      "variant": "IQ4_XS",
+      "mean_kld": 0.04283,
+      "same_top_pct": 89.608
+    },
+    {
+      "variant": "Q3_K_L",
+      "mean_kld": 0.086187,
+      "same_top_pct": 84.632
+    },
+    {
+      "variant": "IQ3_M",
+      "mean_kld": 0.118976,
+      "same_top_pct": 81.201
+    },
+    {
+      "variant": "XQ4-cal",
+      "mean_kld": 0.04096,
+      "same_top_pct": 90.123
+    },
+    {
+      "variant": "XQ4-boost",
+      "mean_kld": 0.035514,
+      "same_top_pct": 90.123
+    },
+    {
+      "variant": "XQ3-boost",
+      "mean_kld": 0.108788,
+      "same_top_pct": 82.01
+    }
+  ],
+  "_meta": {
+    "timestamp": "2026-09-18T08:00:20.436297+00:00",
+    "host": "LAPTOP-PQ5IJHU3"
+  }
+}

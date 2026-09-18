@@ -18,15 +18,22 @@ class VramMonitor:
         self.interval_s = interval_s
         self.smi = nvidia_smi()
         self.samples: list[int] = []
+        self.power_samples: list[float] = []
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
 
-    def _query(self) -> int | None:
+    def _query(self) -> tuple[int, float | None] | None:
         try:
             r = subprocess.run(
-                [self.smi, "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                [self.smi, "--query-gpu=memory.used,power.draw",
+                 "--format=csv,noheader,nounits"],
                 capture_output=True, text=True, timeout=5)
-            return int(r.stdout.strip().splitlines()[0])
+            mem_s, pow_s = [x.strip() for x in r.stdout.strip().splitlines()[0].split(",")]
+            try:
+                watts = float(pow_s)
+            except ValueError:   # "[N/A]" on some laptop SKUs
+                watts = None
+            return int(mem_s), watts
         except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
             return None
 
@@ -34,12 +41,14 @@ class VramMonitor:
         while not self._stop.wait(self.interval_s):
             v = self._query()
             if v is not None:
-                self.samples.append(v)
+                self.samples.append(v[0])
+                if v[1] is not None:
+                    self.power_samples.append(v[1])
 
     def __enter__(self):
         if self.smi:
             v = self._query()
-            self.baseline_mib = v if v is not None else 0
+            self.baseline_mib = v[0] if v is not None else 0
             self._thread.start()
         else:
             self.baseline_mib = 0
@@ -57,6 +66,12 @@ class VramMonitor:
     @property
     def peak_delta_mib(self) -> int:
         return self.peak_mib - self.baseline_mib
+
+    @property
+    def mean_power_w(self) -> float | None:
+        if not self.power_samples:
+            return None
+        return round(sum(self.power_samples) / len(self.power_samples), 1)
 
     @property
     def available(self) -> bool:

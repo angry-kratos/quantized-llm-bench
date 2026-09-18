@@ -33,6 +33,23 @@ variants:
     file: Llama-3.2-1B-Instruct-IQ3_M.gguf
     bpw: 3.66
 
+# Custom quants built by this project (scripts in bench/, imatrix-calibrated
+# on wikitext-2 train, mixed precision). Kept separate so stock and custom
+# sweeps can run independently.
+custom_variants:
+  - name: XQ4-cal
+    file: custom-XQ4-cal.gguf
+    bpw: 4.25
+    recipe: "IQ4_XS + wikitext imatrix"
+  - name: XQ4-boost
+    file: custom-XQ4-boost.gguf
+    bpw: 4.7
+    recipe: "Q4_K_S + output/embd q6_K + imatrix"
+  - name: XQ3-boost
+    file: custom-XQ3-boost.gguf
+    bpw: 3.9
+    recipe: "IQ3_M + attn_v q5_K + output q6_K + imatrix"
+
 throughput:
   prompt_sizes: [512, 2048]   # pp: prompt processing (prefill)
   gen_sizes: [128]            # tg: token generation (decode)
