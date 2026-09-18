@@ -1,0 +1,27 @@
+{
+  "variant": "Q4_K_M",
+  "results": [
+    {
+      "backend": "cuda",
+      "pp512_tok_s": 11342.31,
+      "tg128_tok_s": 200.38,
+      "peak_vram_mib": 1702
+    },
+    {
+      "backend": "vulkan",
+      "pp512_tok_s": 8490.26,
+      "tg128_tok_s": 195.4,
+      "peak_vram_mib": 1632
+    },
+    {
+      "backend": "cpu",
+      "pp512_tok_s": 390.67,
+      "tg128_tok_s": 57.47,
+      "peak_vram_mib": 576
+    }
+  ],
+  "_meta": {
+    "timestamp": "2026-09-18T07:09:56.745822+00:00",
+    "host": "LAPTOP-PQ5IJHU3"
+  }
+}

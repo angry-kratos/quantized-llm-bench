@@ -1,0 +1,57 @@
+{
+  "backend": "cuda",
+  "results": [
+    {
+      "variant": "F16",
+      "bpw": 16.0,
+      "ppl": 12.183,
+      "ppl_err": 0.18363
+    },
+    {
+      "variant": "Q8_0",
+      "bpw": 8.5,
+      "ppl": 12.179,
+      "ppl_err": 0.18363
+    },
+    {
+      "variant": "Q6_K",
+      "bpw": 6.56,
+      "ppl": 12.2026,
+      "ppl_err": 0.18391
+    },
+    {
+      "variant": "Q5_K_M",
+      "bpw": 5.68,
+      "ppl": 12.2022,
+      "ppl_err": 0.18375
+    },
+    {
+      "variant": "Q4_K_M",
+      "bpw": 4.85,
+      "ppl": 12.6726,
+      "ppl_err": 0.19215
+    },
+    {
+      "variant": "IQ4_XS",
+      "bpw": 4.25,
+      "ppl": 12.7022,
+      "ppl_err": 0.19216
+    },
+    {
+      "variant": "Q3_K_L",
+      "bpw": 3.9,
+      "ppl": 13.2541,
+      "ppl_err": 0.2013
+    },
+    {
+      "variant": "IQ3_M",
+      "bpw": 3.66,
+      "ppl": 13.8861,
+      "ppl_err": 0.20825
+    }
+  ],
+  "_meta": {
+    "timestamp": "2026-09-18T07:04:48.724999+00:00",
+    "host": "LAPTOP-PQ5IJHU3"
+  }
+}

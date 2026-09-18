@@ -1,0 +1,49 @@
+{
+  "backend": "cuda",
+  "results": [],
+  "offload_curve": {
+    "variant": "Q4_K_M",
+    "points": [
+      {
+        "ngl": 0,
+        "pp512_tok_s": 4171.89,
+        "tg128_tok_s": 63.87,
+        "peak_vram_mib": 1144
+      },
+      {
+        "ngl": 4,
+        "pp512_tok_s": 4954.21,
+        "tg128_tok_s": 88.76,
+        "peak_vram_mib": 1238
+      },
+      {
+        "ngl": 8,
+        "pp512_tok_s": 4729.86,
+        "tg128_tok_s": 106.4,
+        "peak_vram_mib": 1384
+      },
+      {
+        "ngl": 12,
+        "pp512_tok_s": 6993.25,
+        "tg128_tok_s": 135.75,
+        "peak_vram_mib": 1532
+      },
+      {
+        "ngl": 16,
+        "pp512_tok_s": 10760.15,
+        "tg128_tok_s": 181.58,
+        "peak_vram_mib": 1668
+      },
+      {
+        "ngl": 99,
+        "pp512_tok_s": 11972.68,
+        "tg128_tok_s": 201.35,
+        "peak_vram_mib": 1706
+      }
+    ]
+  },
+  "_meta": {
+    "timestamp": "2026-09-18T07:09:18.733270+00:00",
+    "host": "LAPTOP-PQ5IJHU3"
+  }
+}

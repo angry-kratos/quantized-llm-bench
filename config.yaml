@@ -1,0 +1,59 @@
+# Benchmark configuration — single source of truth for the whole suite.
+model_family: Llama-3.2-1B-Instruct
+model_dir: models
+runtime_dir: runtime
+results_dir: results
+report_dir: report
+
+# Quant variants under test, ordered largest -> smallest.
+# bpw = bits per weight (nominal, from llama.cpp quant docs).
+variants:
+  - name: F16
+    file: Llama-3.2-1B-Instruct-f16.gguf
+    bpw: 16.0
+  - name: Q8_0
+    file: Llama-3.2-1B-Instruct-Q8_0.gguf
+    bpw: 8.5
+  - name: Q6_K
+    file: Llama-3.2-1B-Instruct-Q6_K.gguf
+    bpw: 6.56
+  - name: Q5_K_M
+    file: Llama-3.2-1B-Instruct-Q5_K_M.gguf
+    bpw: 5.68
+  - name: Q4_K_M
+    file: Llama-3.2-1B-Instruct-Q4_K_M.gguf
+    bpw: 4.85
+  - name: IQ4_XS
+    file: Llama-3.2-1B-Instruct-IQ4_XS.gguf
+    bpw: 4.25
+  - name: Q3_K_L
+    file: Llama-3.2-1B-Instruct-Q3_K_L.gguf
+    bpw: 3.9
+  - name: IQ3_M
+    file: Llama-3.2-1B-Instruct-IQ3_M.gguf
+    bpw: 3.66
+
+throughput:
+  prompt_sizes: [512, 2048]   # pp: prompt processing (prefill)
+  gen_sizes: [128]            # tg: token generation (decode)
+  repetitions: 3
+  n_gpu_layers: 99
+  flash_attn: true
+
+latency:
+  port: 8033
+  ctx_size: 4096
+  n_gpu_layers: 99
+  requests_per_level: 16
+  concurrency_levels: [1, 4, 8]
+  max_tokens: 128
+  warmup_requests: 3
+
+perplexity:
+  dataset_url: https://huggingface.co/datasets/ggml-org/ci/resolve/main/wikitext-2-raw-v1.zip
+  dataset_file: wikitext-2-raw/wiki.test.raw
+  ctx_size: 2048
+  chunks: 32     # ~64k tokens; keeps runtime reasonable on a laptop
+
+vram:
+  poll_interval_s: 0.15

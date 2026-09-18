@@ -1,0 +1,201 @@
+{
+  "backend": "cuda",
+  "results": [
+    {
+      "variant": "F16",
+      "bpw": 16.0,
+      "file_size_mb": 2364.7,
+      "tests": [
+        {
+          "test": "pp512",
+          "tokens_per_s_avg": 9219.35,
+          "tokens_per_s_std": 596.26
+        },
+        {
+          "test": "pp2048",
+          "tokens_per_s_avg": 10746.93,
+          "tokens_per_s_std": 81.56
+        },
+        {
+          "test": "tg128",
+          "tokens_per_s_avg": 67.22,
+          "tokens_per_s_std": 0.47
+        }
+      ],
+      "peak_vram_mib": 3582,
+      "baseline_vram_mib": 795
+    },
+    {
+      "variant": "Q8_0",
+      "bpw": 8.5,
+      "file_size_mb": 1259.9,
+      "tests": [
+        {
+          "test": "pp512",
+          "tokens_per_s_avg": 10950.62,
+          "tokens_per_s_std": 1019.01
+        },
+        {
+          "test": "pp2048",
+          "tokens_per_s_avg": 11664.98,
+          "tokens_per_s_std": 47.96
+        },
+        {
+          "test": "tg128",
+          "tokens_per_s_avg": 119.11,
+          "tokens_per_s_std": 2.49
+        }
+      ],
+      "peak_vram_mib": 2457,
+      "baseline_vram_mib": 787
+    },
+    {
+      "variant": "Q6_K",
+      "bpw": 6.56,
+      "file_size_mb": 974.5,
+      "tests": [
+        {
+          "test": "pp512",
+          "tokens_per_s_avg": 10419.03,
+          "tokens_per_s_std": 233.56
+        },
+        {
+          "test": "pp2048",
+          "tokens_per_s_avg": 10109.05,
+          "tokens_per_s_std": 184.54
+        },
+        {
+          "test": "tg128",
+          "tokens_per_s_avg": 151.62,
+          "tokens_per_s_std": 0.3
+        }
+      ],
+      "peak_vram_mib": 2171,
+      "baseline_vram_mib": 787
+    },
+    {
+      "variant": "Q5_K_M",
+      "bpw": 5.68,
+      "file_size_mb": 869.3,
+      "tests": [
+        {
+          "test": "pp512",
+          "tokens_per_s_avg": 10947.76,
+          "tokens_per_s_std": 503.34
+        },
+        {
+          "test": "pp2048",
+          "tokens_per_s_avg": 10945.84,
+          "tokens_per_s_std": 197.54
+        },
+        {
+          "test": "tg128",
+          "tokens_per_s_avg": 163.02,
+          "tokens_per_s_std": 1.13
+        }
+      ],
+      "peak_vram_mib": 2065,
+      "baseline_vram_mib": 787
+    },
+    {
+      "variant": "Q4_K_M",
+      "bpw": 4.85,
+      "file_size_mb": 770.3,
+      "tests": [
+        {
+          "test": "pp512",
+          "tokens_per_s_avg": 11467.15,
+          "tokens_per_s_std": 447.51
+        },
+        {
+          "test": "pp2048",
+          "tokens_per_s_avg": 10977.81,
+          "tokens_per_s_std": 251.19
+        },
+        {
+          "test": "tg128",
+          "tokens_per_s_avg": 186.18,
+          "tokens_per_s_std": 1.38
+        }
+      ],
+      "peak_vram_mib": 1967,
+      "baseline_vram_mib": 787
+    },
+    {
+      "variant": "IQ4_XS",
+      "bpw": 4.25,
+      "file_size_mb": 708.7,
+      "tests": [
+        {
+          "test": "pp512",
+          "tokens_per_s_avg": 13116.96,
+          "tokens_per_s_std": 405.54
+        },
+        {
+          "test": "pp2048",
+          "tokens_per_s_avg": 12450.22,
+          "tokens_per_s_std": 417.37
+        },
+        {
+          "test": "tg128",
+          "tokens_per_s_avg": 196.0,
+          "tokens_per_s_std": 0.83
+        }
+      ],
+      "peak_vram_mib": 1905,
+      "baseline_vram_mib": 787
+    },
+    {
+      "variant": "Q3_K_L",
+      "bpw": 3.9,
+      "file_size_mb": 698.6,
+      "tests": [
+        {
+          "test": "pp512",
+          "tokens_per_s_avg": 10631.05,
+          "tokens_per_s_std": 292.53
+        },
+        {
+          "test": "pp2048",
+          "tokens_per_s_avg": 9974.26,
+          "tokens_per_s_std": 144.0
+        },
+        {
+          "test": "tg128",
+          "tokens_per_s_avg": 177.46,
+          "tokens_per_s_std": 1.26
+        }
+      ],
+      "peak_vram_mib": 1895,
+      "baseline_vram_mib": 787
+    },
+    {
+      "variant": "IQ3_M",
+      "bpw": 3.66,
+      "file_size_mb": 626.8,
+      "tests": [
+        {
+          "test": "pp512",
+          "tokens_per_s_avg": 10788.92,
+          "tokens_per_s_std": 1724.84
+        },
+        {
+          "test": "pp2048",
+          "tokens_per_s_avg": 11137.58,
+          "tokens_per_s_std": 21.67
+        },
+        {
+          "test": "tg128",
+          "tokens_per_s_avg": 217.91,
+          "tokens_per_s_std": 0.96
+        }
+      ],
+      "peak_vram_mib": 1823,
+      "baseline_vram_mib": 787
+    }
+  ],
+  "_meta": {
+    "timestamp": "2026-09-18T06:53:34.226589+00:00",
+    "host": "LAPTOP-PQ5IJHU3"
+  }
+}
