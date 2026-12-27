@@ -45,7 +45,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--variant", default="Q4_K_M")
     ap.add_argument("--tuned-ub", type=int, default=512)
-    ap.add_argument("--tuned-kv", default="q8_0")
+    ap.add_argument("--tuned-kv", default="f16")
     ap.add_argument("--tuned-np", type=int, default=4)
     args = ap.parse_args()
     if not gpu_available():

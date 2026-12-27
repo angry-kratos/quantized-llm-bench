@@ -184,7 +184,7 @@ def main():
             md.append("## Quality (wikitext-2 perplexity)\n")
         base = next((r["ppl"] for r in ppl["results"] if r["variant"] == "F16"), None)
         rows = [[r["variant"], r["ppl"], r["ppl_err"],
-                 f"+{round((r['ppl'] / base - 1) * 100, 2)}%" if base else "n/a"]
+                 f"{(r['ppl'] / base - 1) * 100:+.2f}%" if base else "n/a"]
                 for r in ppl["results"]]
         md += [md_table(["variant", "PPL", "±err", "vs F16"], rows),
                "\n![quality](figures/quality_pareto.png)\n"]
