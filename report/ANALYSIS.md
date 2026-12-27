@@ -7,9 +7,11 @@ All numbers in [RESULTS.md](RESULTS.md); raw JSON in `results/`.
 
 ## 1. Decode is memory-bandwidth-bound; prefill is compute-bound
 
-Decode throughput scales almost linearly with bits-per-weight — F16 67 tok/s
-→ Q4_K_M 186 → IQ3_M 218 (3.2×) — because each generated token must stream
-every weight from VRAM. Prefill barely moves (~10–13k tok/s at every
+Decode throughput rises as the file shrinks, a little less than
+proportionally: Q4_K_M is 3.1× smaller than F16 and 2.8× faster (186 vs 67
+tok/s), IQ3_M is 3.8× smaller and 3.2× faster (218). Each generated token must
+stream every weight from VRAM. Q3_K_L breaks the pattern: it is slower than
+the larger Q4_K_M. Prefill barely moves (~10–13k tok/s at every
 precision): it batches many tokens per weight-load and is limited by compute,
 not bandwidth. **Consequence: quantization is primarily a *decode* and
 *memory* optimization, and decode speed is what users feel while streaming.**
@@ -22,10 +24,12 @@ wikitext-2 perplexity vs F16 (12.183):
 |---|---|---|---|---|---|---|
 | −0.0% | +0.2% | +0.2% | +4.0% | +4.3% | +8.8% | +14.0% |
 
-Q8_0 is bit-for-bit indistinguishable from F16. Q5_K_M is effectively free
+Q8_0 cannot be told apart from F16 by perplexity (it still picks a different
+top token at 2.3% of positions, section 10). Q5_K_M is effectively free
 (+0.16%). The 3-bit tier pays real quality for marginal speed.
-**Q3_K_L is Pareto-dominated by IQ4_XS** (larger *and* slower *and* worse
-quality) — i-quants beat legacy k-quants at equal budget on Ada.
+**There is no reason to pick Q3_K_L over IQ4_XS here**: it saves 10 MB
+(698.6 vs 708.7) and is slower (177 vs 196 tok/s) with twice the perplexity
+loss (+8.8% vs +4.3%).
 
 ## 3. Recommended operating points
 
@@ -65,12 +69,9 @@ Vulkan nearly matches on decode (both saturate the same VRAM bandwidth) but
 trails 25% on prefill (less-tuned matmul kernels). CUDA earns its place at
 prefill; Vulkan is a credible fallback where CUDA isn't available.
 
-## 7. Serving: parallel slots fix the queueing collapse
+## 7. Serving: an explicit `-np 4` cuts time to first token
 
-The default server (1 slot) serializes requests: at concurrency 4, TTFT p95
-is 338 ms; at 8 it's 1.5 s — pure head-of-line queueing (ITL stays ~6.5 ms,
-so the GPU isn't the bottleneck, the queue is). Tuned serving
-(`-fa on -ub 512 -np 4`, continuous batching):
+Default flags against `-fa on -ub 512 -np 4`, Q4_K_M, 16 requests per level:
 
 | | TTFT p95 @c4 | agg tok/s @c4 | TTFT p95 @c8 | agg tok/s @c8 |
 |---|---|---|---|---|
@@ -78,6 +79,18 @@ so the GPU isn't the bottleneck, the queue is). Tuned serving
 | tuned | **33.4 ms (−90%)** | **579.5 (+23%)** | 932.4 ms (−40%) | 569.5 (+30%) |
 
 Same model, same GPU, same VRAM (~1.6 GB) — configuration alone.
+
+What differs is not the number of slots. When `-np` is left out, llama-server
+b11026 already uses 4 slots, and `-ub` is already 512; the default run shows
+it, with 472 tok/s at concurrency 4 against 181 at 1. The remaining difference
+is the KV cache layout: automatic slots share one unified buffer, an explicit
+`-np 4` gives each slot its own. With the unified buffer the server saves and
+clears idle slots whenever a new task starts, which is the likely cause of the
+extra ~300 ms. **That cause was not isolated**; a run with `-np 4 --kv-unified`
+would settle it.
+
+The cost: separate buffers split `-c 4096` into 1,024 tokens per request. At
+concurrency 8 both configurations queue, because both have 4 slots.
 
 ## 8. Negative results (worth knowing)
 
@@ -97,7 +110,7 @@ from F16 with `llama-quantize --imatrix` + per-tensor overrides:
 | Custom | Recipe | vs stock | Outcome |
 |---|---|---|---|
 | XQ3-boost | IQ3_M base, attn_v→Q5_K, output→Q6_K | IQ3_M | **PPL 13.72 vs 13.89 (−1.2%), KLD −9%, same size, −2% speed** |
-| XQ4-boost | Q4_K_S base, output+embd→Q6_K | Q4_K_M | **−30 MB, +3% decode, best 4-bit top-token agreement (90.1%)**, PPL ~tie |
+| XQ4-boost | Q4_K_S base, output+embd→Q6_K | Q4_K_M | **−30 MB**, top-token agreement 90.1% (same as XQ4-cal) vs 89.9%, PPL ~tie; its +3% decode is inside the run-to-run spread (section 13) |
 | XQ4-cal | IQ4_XS + our imatrix | IQ4_XS | hair better PPL/KLD, **best energy: 298 mJ/token** |
 
 Honest findings: (1) at 4-bit, public imatrix quants are already near-optimal
@@ -112,12 +125,14 @@ domain), which is exactly what a deployment should do with its real traffic.
 Mean KLD vs F16 logits and top-token agreement (8k tokens):
 Q8_0 0.0013 / 97.7% · Q5_K_M 0.0124 / 94.1% · Q4_K_M 0.0337 / 89.9% ·
 XQ4-boost 0.0355 / **90.1%** · IQ3_M 0.1190 / 81.2% · XQ3-boost **0.1088** /
-82.0%. PPL alone under-separates the 4-bit tier; KLD + agreement rank it
-cleanly and confirm both custom wins.
+82.0%. KLD confirms the XQ3-boost gain over IQ3_M. In the 4-bit tier the two
+metrics disagree: Q4_K_M has the lowest KLD, the custom quants a slightly
+higher top-token agreement.
 
 ## 11. Energy per token (decode-only, power sampled at 100 ms)
 
 F16 859 mJ/tok → Q4_K_M 329 → IQ3_M 305 → **XQ4-cal 298 (2.9× vs F16)**.
+XQ4-boost, the served quant, measured 339, slightly worse than Q4_K_M.
 Q3_K_L is again the outlier (432 mJ/tok, 76 W — inefficient kernels), now on
 a third axis. On battery, quantization nearly triples tokens per watt-hour.
 
@@ -125,8 +140,9 @@ a third axis. On battery, quantization nearly triples tokens per watt-hour.
 
 `deploy/serve.ps1` — three profiles (balanced / quality / longctx), every
 flag traceable to a measurement in this report. Balanced profile serves
-**XQ4-boost** (our custom quant): 191 tok/s decode, ~1.9 GB peak, 33 ms
-TTFT p95 at concurrency 4, OpenAI-compatible API.
+**XQ4-boost** (our custom quant): 191 tok/s decode, ~1.9 GB peak,
+OpenAI-compatible API. The 33 ms TTFT p95 at concurrency 4 was measured with
+the same flags on Q4_K_M, not on XQ4-boost.
 
 ## 13. Methodology notes
 
@@ -140,3 +156,11 @@ TTFT p95 at concurrency 4, OpenAI-compatible API.
 - Throughput: 3 reps ± stddev via `llama-bench`; latency: streamed
   chat-completions with per-token timestamps, percentiles over 16 requests
   per concurrency level, warmed up.
+- Peak VRAM is the whole GPU, including about 790 MiB the desktop already
+  used (`baseline_vram_mib` in the raw files).
+- With 16 requests per level, p95 and p99 are close to the slowest request.
+- Q4_K_M decode (tg128) measured between 186 and 202 tok/s in different runs
+  on the same day, so differences of a few percent between variants mean
+  little.
+- Mean power is sampled over the whole `llama-bench` process, including model
+  load, so mJ/token is an estimate for comparing variants, not an absolute.
